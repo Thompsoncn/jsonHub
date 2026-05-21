@@ -21,7 +21,7 @@ export default function EditorOutput({
         <div className="space-y-1.5">
           <div className="text-sm font-medium">在左侧粘贴或输入 JSON</div>
           <div className="text-xs text-muted-foreground">
-            右侧将实时展示为可折叠树形 · 悬停任意字段可复制
+            右侧将实时展示为可折叠树形 · 悬停任一字段会出现 [复制] 按钮
           </div>
         </div>
         {onLoadSample && (
@@ -55,7 +55,7 @@ export default function EditorOutput({
   return (
     <div className="h-full flex flex-col">
       <div className="px-3 py-1.5 border-b border-border bg-muted/20 text-[11px] text-muted-foreground">
-        💡 悬停任一字段，会出现复制按钮
+        💡 悬停任一字段，点 [复制] 按钮即可拷贝该节点
       </div>
       <div className="flex-1 overflow-auto p-3 text-sm font-mono">
         <JsonView
@@ -64,7 +64,22 @@ export default function EditorOutput({
           displayDataTypes={false}
           displayObjectSize={false}
           enableClipboard
-        />
+        >
+          <JsonView.Copied
+            render={({ onClick }) => (
+              <button
+                type="button"
+                onClick={
+                  onClick as unknown as React.MouseEventHandler<HTMLButtonElement>
+                }
+                className="rjv-copy-pill"
+                aria-label="复制此节点的值"
+              >
+                复制
+              </button>
+            )}
+          />
+        </JsonView>
       </div>
     </div>
   );

@@ -129,30 +129,41 @@
   }
 }
 
-/* react-json-view: 让 hover 才出现的复制图标看起来更像按钮，
-   配合 EditorOutput 顶部的"悬停字段可复制"提示提升发现性 */
-.w-json-view-container svg[class~="w-rjv-copied"] {
-  width: 16px !important;
-  height: 16px !important;
-  padding: 2px;
+/* react-json-view 节点级复制按钮：用 JsonView.Copied render slot 把
+   默认 SVG 替换成带"复制"文字的 button，再用这套样式做胶囊 */
+.rjv-copy-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
   margin-left: 6px;
+  border: 1px solid var(--border);
   border-radius: 4px;
-  cursor: pointer;
-  vertical-align: -3px;
-  color: var(--muted-foreground);
   background-color: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  cursor: pointer;
+  vertical-align: middle;
   transition:
     color 120ms,
     background-color 120ms,
+    border-color 120ms,
     transform 120ms;
 }
 
-.w-json-view-container svg[class~="w-rjv-copied"]:hover {
-  color: var(--primary-foreground);
+.rjv-copy-pill:hover {
   background-color: var(--primary);
-  transform: scale(1.1);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
 }
 
-.w-json-view-container svg[class~="w-rjv-copied"]:active {
+.rjv-copy-pill:active {
   transform: scale(0.95);
+}
+
+.rjv-copy-pill:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
