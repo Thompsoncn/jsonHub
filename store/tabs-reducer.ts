@@ -9,8 +9,8 @@ export type Action =
   | { type: "UPDATE_CONTENT"; id: string; rawContent: string; isValid: boolean }
   | { type: "HYDRATE"; state: TabsState }
   | { type: "MARK_HYDRATED" }
+  | { type: "IMPORT_FROM_SHARE"; tabs: Tab[] }
   | { type: "RESET" };
-// TODO(D): LOAD_FROM_SHARE / IMPORT_FROM_SHARE in share phase
 
 function makeTab(name: string, id?: string): Tab {
   return {
@@ -84,6 +84,9 @@ export function tabsReducer(state: TabsState, action: Action): TabsState {
     }
 
     case "HYDRATE": {
+      // 已经 hydrated 过则不再吃 HYDRATE，避免 StrictMode 二次挂载时
+      // 把 IMPORT_FROM_SHARE 已追加的 tab 又覆盖掉
+      if (state.hydrated) return state;
       if (!isValidState(action.state)) return state;
       return { ...action.state, hydrated: true };
     }
@@ -91,6 +94,17 @@ export function tabsReducer(state: TabsState, action: Action): TabsState {
     case "MARK_HYDRATED": {
       if (state.hydrated) return state;
       return { ...state, hydrated: true };
+    }
+
+    case "IMPORT_FROM_SHARE": {
+      if (action.tabs.length === 0) return state;
+      // 重新生成 id，避免和现有 Tab 冲突
+      const reIded = action.tabs.map((t) => ({ ...t, id: genTabId() }));
+      return {
+        ...state,
+        tabs: [...state.tabs, ...reIded],
+        activeTabId: reIded[0].id,
+      };
     }
 
     case "RESET": {

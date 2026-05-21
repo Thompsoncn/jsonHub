@@ -8,13 +8,18 @@ import { formatJson, minifyJson, safeParse } from "@/lib/json";
 
 interface EditorToolbarProps {
   rawContent: string;
-  onChange: (next: string, isValid: boolean) => void;
+  onChange?: (next: string, isValid: boolean) => void;
+  readOnly?: boolean;
 }
 
-export function EditorToolbar({ rawContent, onChange }: EditorToolbarProps) {
+export function EditorToolbar({
+  rawContent,
+  onChange,
+  readOnly = false,
+}: EditorToolbarProps) {
   const handleFormat = () => {
-    const parsed = safeParse(rawContent);
-    if (!parsed.ok) {
+    if (!onChange) return;
+    if (!safeParse(rawContent).ok) {
       toast.error("无法格式化：JSON 非法");
       return;
     }
@@ -22,8 +27,8 @@ export function EditorToolbar({ rawContent, onChange }: EditorToolbarProps) {
   };
 
   const handleMinify = () => {
-    const parsed = safeParse(rawContent);
-    if (!parsed.ok) {
+    if (!onChange) return;
+    if (!safeParse(rawContent).ok) {
       toast.error("无法压缩：JSON 非法");
       return;
     }
@@ -44,7 +49,7 @@ export function EditorToolbar({ rawContent, onChange }: EditorToolbarProps) {
   };
 
   const handleClear = () => {
-    if (!rawContent) return;
+    if (!onChange || !rawContent) return;
     onChange("", true);
     toast.message("已清空");
   };
@@ -53,34 +58,53 @@ export function EditorToolbar({ rawContent, onChange }: EditorToolbarProps) {
 
   return (
     <div className="flex items-center gap-1 px-2 h-10 border-b border-border bg-muted/10">
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button variant="ghost" size="sm" onClick={handleFormat} disabled={empty}>
-              <Sparkles className="size-3.5" />
-              格式化
-            </Button>
-          }
-        />
-        <TooltipContent>整理缩进为 2 空格</TooltipContent>
-      </Tooltip>
+      {!readOnly && (
+        <>
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleFormat}
+                  disabled={empty}
+                >
+                  <Sparkles className="size-3.5" />
+                  格式化
+                </Button>
+              }
+            />
+            <TooltipContent>整理缩进为 2 空格</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleMinify}
+                  disabled={empty}
+                >
+                  <Minimize2 className="size-3.5" />
+                  压缩
+                </Button>
+              }
+            />
+            <TooltipContent>去除所有空白字符</TooltipContent>
+          </Tooltip>
+        </>
+      )}
 
       <Tooltip>
         <TooltipTrigger
           render={
-            <Button variant="ghost" size="sm" onClick={handleMinify} disabled={empty}>
-              <Minimize2 className="size-3.5" />
-              压缩
-            </Button>
-          }
-        />
-        <TooltipContent>去除所有空白字符</TooltipContent>
-      </Tooltip>
-
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button variant="ghost" size="sm" onClick={handleCopy} disabled={empty}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleCopy}
+              disabled={empty}
+            >
               <Copy className="size-3.5" />
               复制
             </Button>
@@ -91,17 +115,28 @@ export function EditorToolbar({ rawContent, onChange }: EditorToolbarProps) {
 
       <div className="flex-1" />
 
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button variant="ghost" size="sm" onClick={handleClear} disabled={empty}>
-              <Trash2 className="size-3.5" />
-              清空
-            </Button>
-          }
-        />
-        <TooltipContent>清空当前 Tab 内容</TooltipContent>
-      </Tooltip>
+      {!readOnly && (
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleClear}
+                disabled={empty}
+              >
+                <Trash2 className="size-3.5" />
+                清空
+              </Button>
+            }
+          />
+          <TooltipContent>清空当前 Tab 内容</TooltipContent>
+        </Tooltip>
+      )}
+
+      {readOnly && (
+        <span className="text-xs text-muted-foreground px-2">只读分享视图</span>
+      )}
     </div>
   );
 }

@@ -21,10 +21,12 @@ const EditorOutput = dynamic(() => import("./editor-output"), {
 interface JsonEditorProps {
   tab: Tab;
   dispatch: React.Dispatch<Action>;
+  readOnly?: boolean;
 }
 
-export function JsonEditor({ tab, dispatch }: JsonEditorProps) {
+export function JsonEditor({ tab, dispatch, readOnly = false }: JsonEditorProps) {
   const updateContent = (next: string, isValidOverride?: boolean) => {
+    if (readOnly) return;
     const isValid =
       typeof isValidOverride === "boolean"
         ? isValidOverride
@@ -41,7 +43,8 @@ export function JsonEditor({ tab, dispatch }: JsonEditorProps) {
     <div className="flex flex-col flex-1 min-h-0">
       <EditorToolbar
         rawContent={tab.rawContent}
-        onChange={(next, isValid) => updateContent(next, isValid)}
+        onChange={readOnly ? undefined : (next, isValid) => updateContent(next, isValid)}
+        readOnly={readOnly}
       />
 
       <Group orientation="horizontal" className="flex-1 min-h-0">
@@ -51,6 +54,7 @@ export function JsonEditor({ tab, dispatch }: JsonEditorProps) {
             key={tab.id}
             value={tab.rawContent}
             onChange={(next) => updateContent(next)}
+            readOnly={readOnly}
           />
         </Panel>
 

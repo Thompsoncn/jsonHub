@@ -8,9 +8,10 @@ import { TabNewButton } from "./tab-new-button";
 interface TabBarProps {
   state: TabsState;
   dispatch: React.Dispatch<Action>;
+  readOnly?: boolean;
 }
 
-export function TabBar({ state, dispatch }: TabBarProps) {
+export function TabBar({ state, dispatch, readOnly = false }: TabBarProps) {
   return (
     <div
       role="tablist"
@@ -21,12 +22,15 @@ export function TabBar({ state, dispatch }: TabBarProps) {
           key={tab.id}
           tab={tab}
           isActive={tab.id === state.activeTabId}
+          readOnly={readOnly}
           onActivate={() => dispatch({ type: "SWITCH_TAB", id: tab.id })}
           onClose={() => dispatch({ type: "REMOVE_TAB", id: tab.id })}
           onRename={(name) => dispatch({ type: "RENAME_TAB", id: tab.id, name })}
         />
       ))}
-      <TabNewButton onClick={() => dispatch({ type: "ADD_TAB" })} />
+      {!readOnly && (
+        <TabNewButton onClick={() => dispatch({ type: "ADD_TAB" })} />
+      )}
     </div>
   );
 }

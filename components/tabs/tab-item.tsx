@@ -8,6 +8,7 @@ import type { Tab } from "@/types/tab";
 interface TabItemProps {
   tab: Tab;
   isActive: boolean;
+  readOnly?: boolean;
   onActivate: () => void;
   onClose: () => void;
   onRename: (name: string) => void;
@@ -16,6 +17,7 @@ interface TabItemProps {
 export function TabItem({
   tab,
   isActive,
+  readOnly = false,
   onActivate,
   onClose,
   onRename,
@@ -47,7 +49,9 @@ export function TabItem({
       role="tab"
       aria-selected={isActive}
       onClick={() => !editing && onActivate()}
-      onDoubleClick={() => setEditing(true)}
+      onDoubleClick={() => {
+        if (!readOnly) setEditing(true);
+      }}
       className={cn(
         "group/tab relative flex items-center gap-2 h-9 pl-3 pr-1 border-r border-border cursor-pointer select-none transition-colors min-w-[120px] max-w-[200px]",
         isActive
@@ -83,20 +87,23 @@ export function TabItem({
         <span className="flex-1 min-w-0 truncate text-sm">{tab.name}</span>
       )}
 
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onClose();
-        }}
-        aria-label={`close ${tab.name}`}
-        className={cn(
-          "size-5 inline-flex items-center justify-center rounded hover:bg-foreground/10 shrink-0 transition-opacity",
-          isActive ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100",
-        )}
-      >
-        <X className="size-3" />
-      </button>
+      {!readOnly && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onClose();
+          }}
+          aria-label={`close ${tab.name}`}
+          className={cn(
+            "size-5 inline-flex items-center justify-center rounded hover:bg-foreground/10 shrink-0 transition-opacity",
+            isActive ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100",
+          )}
+        >
+          <X className="size-3" />
+        </button>
+      )}
+      {readOnly && <span className="w-1" />}
     </div>
   );
 }
