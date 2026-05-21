@@ -2,6 +2,7 @@
 
 import { useReducer } from "react";
 import { useTabs } from "@/hooks/use-tabs";
+import { useKeyboardShortcuts } from "@/hooks/use-keyboard-shortcuts";
 import { createInitialState, tabsReducer } from "@/store/tabs-reducer";
 import { TabBar } from "@/components/tabs/tab-bar";
 import { JsonEditor } from "@/components/editor/json-editor";
@@ -24,6 +25,7 @@ export function Workbench({ initialPayload, shareId }: WorkbenchProps) {
 function HomeView() {
   const { state, dispatch } = useTabs();
   const activeTab = state.tabs.find((t) => t.id === state.activeTabId);
+  useKeyboardShortcuts({ activeTab, dispatch });
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden">
       <WorkbenchToolbar state={state} />

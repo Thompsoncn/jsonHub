@@ -18,6 +18,27 @@ const EditorOutput = dynamic(() => import("./editor-output"), {
   loading: () => <div className="h-full bg-muted/10" />,
 });
 
+const SAMPLE_JSON = `{
+  "appName": "JSONHub",
+  "version": 1,
+  "features": ["multi-tab", "share", "format", "drag-reorder"],
+  "config": {
+    "theme": "auto",
+    "indent": 2,
+    "shortcut": {
+      "format": "Cmd+Shift+Enter",
+      "share": "Cmd+Shift+S",
+      "newTab": "Cmd+B"
+    }
+  },
+  "stats": {
+    "uptimeDays": 42,
+    "shares": 1024,
+    "languages": ["zh-CN", "en-US"]
+  },
+  "lastUpdated": "2025-05-21T07:00:00Z"
+}`;
+
 interface JsonEditorProps {
   tab: Tab;
   dispatch: React.Dispatch<Action>;
@@ -38,6 +59,8 @@ export function JsonEditor({ tab, dispatch, readOnly = false }: JsonEditorProps)
       isValid,
     });
   };
+
+  const handleLoadSample = () => updateContent(SAMPLE_JSON, true);
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
@@ -61,7 +84,10 @@ export function JsonEditor({ tab, dispatch, readOnly = false }: JsonEditorProps)
         <Separator className="w-px bg-border hover:bg-primary/40 transition-colors data-dragging:bg-primary cursor-col-resize" />
 
         <Panel defaultSize={50} minSize={25}>
-          <EditorOutput rawContent={tab.rawContent} />
+          <EditorOutput
+            rawContent={tab.rawContent}
+            onLoadSample={readOnly ? undefined : handleLoadSample}
+          />
         </Panel>
       </Group>
     </div>

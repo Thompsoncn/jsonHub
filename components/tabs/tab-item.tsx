@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@/lib/utils";
 import type { Tab } from "@/types/tab";
 
@@ -26,6 +28,26 @@ export function TabItem({
   const [draft, setDraft] = useState(tab.name);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // 重命名 / 只读时禁用拖拽
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: tab.id,
+    disabled: readOnly || editing,
+  });
+
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined,
+  };
+
   useEffect(() => {
     if (editing) {
       inputRef.current?.focus();
@@ -46,6 +68,10 @@ export function TabItem({
 
   return (
     <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
       role="tab"
       aria-selected={isActive}
       onClick={() => !editing && onActivate()}
@@ -57,6 +83,7 @@ export function TabItem({
         isActive
           ? "bg-background text-foreground"
           : "bg-muted/40 text-muted-foreground hover:bg-muted/70",
+        isDragging && "shadow-lg",
       )}
     >
       {!tab.isValid && (
@@ -72,6 +99,7 @@ export function TabItem({
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
+          onPointerDown={(e) => e.stopPropagation()}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -94,6 +122,7 @@ export function TabItem({
             e.stopPropagation();
             onClose();
           }}
+          onPointerDown={(e) => e.stopPropagation()}
           aria-label={`close ${tab.name}`}
           className={cn(
             "size-5 inline-flex items-center justify-center rounded hover:bg-foreground/10 shrink-0 transition-opacity",

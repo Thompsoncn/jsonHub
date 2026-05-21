@@ -128,3 +128,31 @@
     @apply font-sans;
   }
 }
+
+/* react-json-view: 让 hover 才出现的复制图标看起来更像按钮，
+   配合 EditorOutput 顶部的"悬停字段可复制"提示提升发现性 */
+.w-json-view-container svg[class~="w-rjv-copied"] {
+  width: 16px !important;
+  height: 16px !important;
+  padding: 2px;
+  margin-left: 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  vertical-align: -3px;
+  color: var(--muted-foreground);
+  background-color: var(--muted);
+  transition:
+    color 120ms,
+    background-color 120ms,
+    transform 120ms;
+}
+
+.w-json-view-container svg[class~="w-rjv-copied"]:hover {
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+  transform: scale(1.1);
+}
+
+.w-json-view-container svg[class~="w-rjv-copied"]:active {
+  transform: scale(0.95);
+}

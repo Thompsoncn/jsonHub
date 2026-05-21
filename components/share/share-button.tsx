@@ -38,6 +38,7 @@ export function ShareButton({ state }: ShareButtonProps) {
       <Button
         variant="default"
         size="sm"
+        data-shortcut="share"
         onClick={handleClick}
         disabled={loading || state.tabs.length === 0}
       >

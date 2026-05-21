@@ -1,18 +1,35 @@
 "use client";
 
 import JsonView from "@uiw/react-json-view";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, FileJson, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { safeParse } from "@/lib/json";
 
 interface EditorOutputProps {
   rawContent: string;
+  onLoadSample?: () => void;
 }
 
-export default function EditorOutput({ rawContent }: EditorOutputProps) {
+export default function EditorOutput({
+  rawContent,
+  onLoadSample,
+}: EditorOutputProps) {
   if (!rawContent.trim()) {
     return (
-      <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
-        在左侧输入或粘贴 JSON，右侧实时展示
+      <div className="h-full flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <FileJson className="size-12 text-muted-foreground/40" strokeWidth={1.25} />
+        <div className="space-y-1.5">
+          <div className="text-sm font-medium">在左侧粘贴或输入 JSON</div>
+          <div className="text-xs text-muted-foreground">
+            右侧将实时展示为可折叠树形 · 悬停任意字段可复制
+          </div>
+        </div>
+        {onLoadSample && (
+          <Button variant="outline" size="sm" onClick={onLoadSample}>
+            <Sparkles className="size-3.5" />
+            加载示例 JSON
+          </Button>
+        )}
       </div>
     );
   }
@@ -36,14 +53,19 @@ export default function EditorOutput({ rawContent }: EditorOutputProps) {
   }
 
   return (
-    <div className="h-full overflow-auto p-3 text-sm font-mono">
-      <JsonView
-        value={result.value as object}
-        collapsed={2}
-        displayDataTypes={false}
-        displayObjectSize={false}
-        enableClipboard
-      />
+    <div className="h-full flex flex-col">
+      <div className="px-3 py-1.5 border-b border-border bg-muted/20 text-[11px] text-muted-foreground">
+        💡 悬停任一字段，会出现复制按钮
+      </div>
+      <div className="flex-1 overflow-auto p-3 text-sm font-mono">
+        <JsonView
+          value={result.value as object}
+          collapsed={false}
+          displayDataTypes={false}
+          displayObjectSize={false}
+          enableClipboard
+        />
+      </div>
     </div>
   );
 }

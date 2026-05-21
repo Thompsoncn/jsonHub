@@ -7,6 +7,7 @@ export type Action =
   | { type: "SWITCH_TAB"; id: string }
   | { type: "RENAME_TAB"; id: string; name: string }
   | { type: "UPDATE_CONTENT"; id: string; rawContent: string; isValid: boolean }
+  | { type: "REORDER_TABS"; fromId: string; toId: string }
   | { type: "HYDRATE"; state: TabsState }
   | { type: "MARK_HYDRATED" }
   | { type: "IMPORT_FROM_SHARE"; tabs: Tab[] }
@@ -81,6 +82,17 @@ export function tabsReducer(state: TabsState, action: Action): TabsState {
             : t,
         ),
       };
+    }
+
+    case "REORDER_TABS": {
+      if (action.fromId === action.toId) return state;
+      const fromIdx = state.tabs.findIndex((t) => t.id === action.fromId);
+      const toIdx = state.tabs.findIndex((t) => t.id === action.toId);
+      if (fromIdx === -1 || toIdx === -1) return state;
+      const next = [...state.tabs];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return { ...state, tabs: next };
     }
 
     case "HYDRATE": {
