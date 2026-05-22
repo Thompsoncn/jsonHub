@@ -167,3 +167,30 @@
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
+
+/* 搜索高亮：普通命中 + 当前焦点命中 */
+.json-search-hit {
+  background-color: oklch(0.94 0.13 95);
+  color: oklch(0.25 0 0);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+.json-search-current {
+  background-color: oklch(0.75 0.18 60);
+  color: oklch(0.15 0 0);
+  border-radius: 2px;
+  padding: 0 2px;
+  outline: 2px solid oklch(0.55 0.22 30);
+  outline-offset: 1px;
+}
+
+.dark .json-search-hit {
+  background-color: oklch(0.45 0.13 95);
+  color: oklch(0.95 0 0);
+}
+
+.dark .json-search-current {
+  background-color: oklch(0.6 0.18 60);
+  color: oklch(0.1 0 0);
+}

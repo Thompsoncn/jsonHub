@@ -1,9 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import JsonView from "@uiw/react-json-view";
 import { AlertCircle, FileJson, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { safeParse } from "@/lib/json";
+import { cn } from "@/lib/utils";
+import { pathEqual, useJsonSearch, type JsonPath } from "@/hooks/use-json-search";
+import { SearchBar } from "./search-bar";
 
 interface EditorOutputProps {
   rawContent: string;
@@ -52,14 +56,83 @@ export default function EditorOutput({
     );
   }
 
+  // 用 rawContent 当 key 强制 TreeView 在内容变更时重置内部搜索状态
+  return <TreeView key={rawContent} value={result.value as object} />;
+}
+
+function TreeView({ value }: { value: object }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  // Cmd+F 通过 window 事件触发
+  useEffect(() => {
+    const handler = () => setSearchOpen(true);
+    window.addEventListener("jsonhub:open-search", handler);
+    return () => window.removeEventListener("jsonhub:open-search", handler);
+  }, []);
+
+  const matches = useJsonSearch(value, query);
+  const matchCount = matches.length;
+  const safeIndex =
+    matchCount === 0 ? 0 : Math.min(currentIndex, matchCount - 1);
+  const currentMatch = matches[safeIndex] ?? null;
+
+  const next = () =>
+    setCurrentIndex((i) => (matchCount === 0 ? 0 : (i + 1) % matchCount));
+  const prev = () =>
+    setCurrentIndex((i) =>
+      matchCount === 0 ? 0 : (i - 1 + matchCount) % matchCount,
+    );
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setQuery("");
+    setCurrentIndex(0);
+  };
+  const onQueryChange = (q: string) => {
+    setQuery(q);
+    setCurrentIndex(0);
+  };
+
+  // 当前匹配滚动到可视区域
+  useEffect(() => {
+    if (!currentMatch) return;
+    const el = document.querySelector("[data-search-current=true]");
+    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [currentMatch]);
+
+  const hitFor = (
+    path: JsonPath,
+    kind: "key" | "value",
+  ): "current" | "hit" | null => {
+    if (matchCount === 0) return null;
+    const idx = matches.findIndex(
+      (m) => m.kind === kind && pathEqual(m.path, path),
+    );
+    if (idx < 0) return null;
+    return idx === safeIndex ? "current" : "hit";
+  };
+
   return (
     <div className="h-full flex flex-col">
-      <div className="px-3 py-1.5 border-b border-border bg-muted/20 text-[11px] text-muted-foreground">
-        💡 悬停任一字段，点 [复制] 按钮即可拷贝该节点
-      </div>
+      {searchOpen ? (
+        <SearchBar
+          query={query}
+          matchCount={matchCount}
+          currentIndex={safeIndex}
+          onQueryChange={onQueryChange}
+          onNext={next}
+          onPrev={prev}
+          onClose={closeSearch}
+        />
+      ) : (
+        <div className="px-3 py-1.5 border-b border-border bg-muted/20 text-[11px] text-muted-foreground">
+          💡 悬停任一字段，点 [复制] 按钮即可拷贝该节点 · ⌘F 树内搜索
+        </div>
+      )}
       <div className="flex-1 overflow-auto p-3 text-sm font-mono">
         <JsonView
-          value={result.value as object}
+          value={value}
           collapsed={false}
           displayDataTypes={false}
           displayObjectSize={false}
@@ -78,6 +151,57 @@ export default function EditorOutput({
                 复制
               </button>
             )}
+          />
+          <JsonView.KeyName
+            render={(props, { keyName, keys }) => {
+              if (keyName === undefined) return undefined;
+              // react-json-view: keys 已经包含当前 keyName，无需再 append
+              const path = (keys ?? []) as JsonPath;
+              const hit = hitFor(path, "key");
+              if (!hit) return undefined;
+              const restProps = props as React.HTMLAttributes<HTMLSpanElement> & {
+                className?: string;
+              };
+              return (
+                <span
+                  {...restProps}
+                  data-search-current={hit === "current" ? "true" : undefined}
+                  className={cn(
+                    restProps.className,
+                    hit === "current"
+                      ? "json-search-current"
+                      : "json-search-hit",
+                  )}
+                >
+                  {keyName}
+                </span>
+              );
+            }}
+          />
+          <JsonView.String
+            render={(props, { keys, value: v }) => {
+              // 同 KeyName: keys 已包含值所在 key 的完整路径
+              const path = (keys ?? []) as JsonPath;
+              const hit = hitFor(path, "value");
+              if (!hit) return undefined;
+              const restProps = props as React.HTMLAttributes<HTMLSpanElement> & {
+                className?: string;
+              };
+              return (
+                <span
+                  {...restProps}
+                  data-search-current={hit === "current" ? "true" : undefined}
+                  className={cn(
+                    restProps.className,
+                    hit === "current"
+                      ? "json-search-current"
+                      : "json-search-hit",
+                  )}
+                >
+                  {String(v ?? "")}
+                </span>
+              );
+            }}
           />
         </JsonView>
       </div>

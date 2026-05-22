@@ -28,7 +28,7 @@ export function useKeyboardShortcuts({ activeTab, dispatch }: Options) {
           e.preventDefault();
           toast.message("快捷键", {
             description:
-              "Cmd+B 新 Tab · Cmd+Shift+W 关 Tab · Cmd+Shift+Enter 格式化 · Cmd+Shift+M 压缩 · Cmd+Shift+S 分享",
+              "Cmd+B 新 Tab · Cmd+Shift+W 关 Tab · Cmd+F 搜索 · Cmd+Shift+Enter 格式化 · Cmd+Shift+M 压缩 · Cmd+Shift+S 分享",
             duration: 6000,
           });
         }
@@ -39,6 +39,13 @@ export function useKeyboardShortcuts({ activeTab, dispatch }: Options) {
       if (!e.shiftKey && (e.key === "b" || e.key === "B")) {
         e.preventDefault();
         dispatch({ type: "ADD_TAB" });
+        return;
+      }
+
+      // Cmd/Ctrl+F: 打开树内搜索（劫持浏览器默认查找）
+      if (!e.shiftKey && (e.key === "f" || e.key === "F")) {
+        e.preventDefault();
+        window.dispatchEvent(new CustomEvent("jsonhub:open-search"));
         return;
       }
 
